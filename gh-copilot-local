@@ -1,0 +1,25 @@
+#!/bin/bash
+set -euo pipefail
+
+# Create a small wrapper in /tmp that embeds the gh-copilot aliases/functions
+wrapper="$(mktemp -p /tmp ghcs-wrapper.XXXXXX)"
+{
+  printf '%s\n' '#!/bin/bash'
+  # Avoid strict flags; gh alias functions expect normal interactive semantics
+  # (no -u/-e that would break local var defaults and history calls)
+  # Define alias/functions directly into the wrapper
+  gh copilot alias -- bash
+  printf '%s\n' 'ghcs "$@"'
+} > "$wrapper"
+chmod +x "$wrapper"
+
+# Execute the wrapper inside bwrap
+bwrap \
+  --ro-bind / / \
+  --bind "$(readlink -f "$(pwd)")" "$(readlink -f "$(pwd)")" \
+  --bind /tmp /tmp \
+  --dev /dev \
+  bash "$wrapper" "$@"
+
+# Cleanup
+rm -f "$wrapper"

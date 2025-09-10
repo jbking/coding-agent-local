@@ -1,0 +1,11 @@
+#!/bin/bash
+bwrap \
+  --ro-bind / / \
+  --bind "$(readlink -f $(pwd))" "$(readlink -f $(pwd))" \
+  --bind /tmp /tmp \
+  --bind $HOME/.codex $HOME/.codex \
+  --bind $HOME/.npm $HOME/.npm \
+  --bind $HOME/.docker $HOME/.docker \
+  --bind $HOME/.cache $HOME/.cache \
+  --dev /dev \
+  codex $@
